@@ -47,7 +47,7 @@ test('responsive navigation, period selection and linked resolution filters', as
   await expect(page.getByRole('link', { name: 'Официальный источник' }).first()).toHaveAttribute('href', /\/94220$/);
   await page.getByLabel('Год принятия').selectOption('1995');
   await expect(page.locator('.resolution-title:visible')).toHaveCount(1);
-  await page.getByLabel('Номер резолюции').fill('660');
+  await page.getByRole('searchbox', { name: 'Номер резолюции', exact: true }).fill('660');
   await expect(page.getByRole('status')).toContainText('ничего не найдено');
   await page.getByLabel('Год принятия').selectOption('');
   await expect(page.locator('.resolution-title:visible')).toHaveText(/660/);
