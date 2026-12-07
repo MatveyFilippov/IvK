@@ -1,0 +1,77 @@
+---
+import { BookOpen, Search, Menu, X, ArrowUp } from '@lucide/astro';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/literata';
+import '../styles/site.css';
+import { sections, title as siteTitle } from '../utils/site';
+import SearchDialog from '../components/SearchDialog.astro';
+
+interface Props {
+  title?: string;
+  section?: string;
+  description?: string;
+}
+const { title, section, description = siteTitle } = Astro.props;
+const pageTitle = title ? `${title} | IvK` : siteTitle;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+---
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {Astro.site && <meta property="og:image" content={new URL('/images/gulf.webp', Astro.site)} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">К основному содержимому</a>
+    <header class="masthead">
+      <div class="frame masthead-inner">
+        <a class="identity" href="/" aria-label="IvK, главная"><span class="brand-icon"><BookOpen size={19} aria-hidden="true" /></span><span>IvK</span></a>
+        <nav class="desktop-nav" aria-label="Основная навигация">
+          <a class:list={[section && !['glossary', 'sources'].includes(section) && 'active']} href="/#materials">Материалы</a>
+          <a aria-current={section === 'glossary' ? 'page' : undefined} href="/glossary/">Словарь</a>
+          <a aria-current={section === 'sources' ? 'page' : undefined} href="/sources/">Источники</a>
+        </nav>
+        <button class="search-trigger" type="button" data-search-open hidden><Search size={17} aria-hidden="true" /><span>Поиск</span><kbd aria-hidden="true">/</kbd></button>
+        <details class="mobile-menu">
+          <summary aria-label="Разделы сайта"><Menu class="menu-open" size={23} aria-hidden="true" /><X class="menu-close" size={23} aria-hidden="true" /></summary>
+          <nav aria-label="Разделы сайта">
+            <a href="/#materials">Все материалы</a>
+            {sections.map(item => <a href={`/${item.slug}/`} aria-current={section === item.slug ? 'page' : undefined}>{item.short}</a>)}
+          </nav>
+        </details>
+      </div>
+      {section && <div class="reading-progress" aria-hidden="true"></div>}
+    </header>
+    <slot />
+    <footer class="footer">
+      <div class="frame footer-inner">
+        <a class="identity" href="/"><span class="brand-icon"><BookOpen size={17} aria-hidden="true" /></span><span>IvK</span></a>
+        <span>Учебный архив</span>
+        <a class="to-top" href="#top">Наверх <ArrowUp size={16} aria-hidden="true" /></a>
+      </div>
+    </footer>
+    <SearchDialog />
+    <dialog id="definition" class="modal definition" aria-labelledby="definition-title">
+      <div class="modal-head">
+        <h2 id="definition-title"></h2>
+        <form method="dialog"><button class="icon-button" aria-label="Закрыть определение"><X size={21} aria-hidden="true" /></button></form>
+      </div>
+      <p data-definition-text></p>
+      <a data-definition-link>Открыть запись в словаре</a>
+    </dialog>
+  </body>
+</html>
+<script>
+  import '../utils/interactions';
+</script>

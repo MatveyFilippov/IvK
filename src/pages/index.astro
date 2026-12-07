@@ -1,0 +1,40 @@
+---
+import { ArrowDown, ArrowUpRight, ChevronRight } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { sections } from '../utils/site';
+---
+<Base>
+  <main id="main">
+    <section class="frame hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> Учебный архив</p>
+        <h1 id="hero-title">Агрессия Ирака против Кувейта <span>(1990-1991 гг.)</span> и ее международные последствия</h1>
+        <div class="hero-actions">
+          <a class="button primary" href="/timeline/">Начать с хронологии <ChevronRight size={17} aria-hidden="true" /></a>
+          <a class="text-button" href="#materials">Все материалы <ArrowDown size={16} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <picture><source media="(max-width: 760px)" srcset="/images/gulf-small.webp" /><img src="/images/gulf.webp" alt="Песчаные дюны, берег и силуэт города на горизонте" width="1440" height="960" fetchpriority="high" /></picture>
+        <figcaption>Художественная иллюстрация</figcaption>
+      </figure>
+    </section>
+    <section class="catalog" id="materials" aria-labelledby="materials-title">
+      <div class="frame catalog-grid">
+        <div class="catalog-heading">
+          <p class="eyebrow"><span></span> Оглавление</p>
+          <h2 id="materials-title">Материалы</h2>
+          <p class="subtle">Семь разделов для изучения темы</p>
+        </div>
+        <ul class="catalog-list">
+          {sections.map(item => (
+            <li><a href={`/${item.slug}/`}>
+              <span class="catalog-icon"><item.icon size={22} stroke-width={1.6} aria-hidden="true" /></span>
+              <span>{item.title}</span><ArrowUpRight size={19} aria-hidden="true" />
+            </a></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </main>
+</Base>

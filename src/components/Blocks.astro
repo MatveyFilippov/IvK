@@ -1,0 +1,41 @@
+---
+import { isParagraph, type Block, type Paragraph } from '../utils/content';
+import Inline from './Inline.astro';
+import SourceTable from './SourceTable.astro';
+
+interface Props {
+  blocks: Block[];
+  annotate?: boolean;
+  heading?: (block: Paragraph) => { id?: string; level: 'h2' | 'h3' | 'h4' } | undefined;
+  rowId?: (block: Paragraph) => string | undefined;
+  tableLabel?: string;
+  numericHighlights?: Partial<Record<number, string[]>>;
+}
+const { blocks, annotate = true, heading, rowId, tableLabel = 'Таблица из исходного документа', numericHighlights } = Astro.props;
+const getListType = (block: Block) => {
+  if (!isParagraph(block) || heading?.(block)) return '';
+  if (block.text.startsWith('• ')) return 'ul';
+  if (/^\d+\. /.test(block.text)) return 'ol';
+  return '';
+};
+const runs: { list: string; items: Block[] }[] = [];
+for (const block of blocks) {
+  const list = getListType(block);
+  const last = runs.at(-1);
+  if (list && last?.list === list) last.items.push(block);
+  else runs.push({ list, items: [block] });
+}
+---
+{runs.map(({ list, items }) => {
+  if (list) {
+    const Tag = list === 'ol' ? 'ol' : 'ul';
+    return <Tag class="original-list" role="list">
+      {items.filter(isParagraph).map(block => <li data-source={block.i} id={rowId?.(block)}><Inline text={block.text} annotate={annotate} numbers={numericHighlights?.[block.i]} /></li>)}
+    </Tag>;
+  }
+  const [block] = items;
+  if (!isParagraph(block)) return <SourceTable block={block} label={tableLabel} />;
+  const section = heading?.(block);
+  const Tag = section?.level ?? 'p';
+  return <Tag data-source={block.i} id={section?.id ?? rowId?.(block)}><Inline text={block.text} annotate={annotate && !section} numbers={numericHighlights?.[block.i]} /></Tag>;
+})}

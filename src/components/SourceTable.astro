@@ -1,0 +1,31 @@
+---
+import type { Entry, Table } from '../utils/content';
+import Inline from './Inline.astro';
+interface Props {
+  block: Table;
+  label: string;
+  entries?: Map<number, Entry>;
+  organizationMode?: 'columns' | 'event-rows' | 'rows';
+}
+const { block, label, entries, organizationMode } = Astro.props;
+const [header, ...rows] = block.rows;
+const columns = organizationMode === 'columns' ? header.map(cell => cell.join(' ')) : [];
+const orgColumn = organizationMode === 'event-rows' ? 1 : 0;
+---
+<div class="table-wrap" tabindex="0" role="region" aria-label={label}>
+  <table data-source={block.i} class:list={[organizationMode && 'comparison-table', entries && 'glossary-table']}>
+    <thead><tr>{header.map((cell, index) => <th scope="col" data-company={index > 0 ? columns[index] : undefined}>{cell.map(text => <p><Inline text={text} /></p>)}</th>)}</tr></thead>
+    <tbody>{rows.map((row, index) => {
+      const entry = entries?.get(index + 1);
+      const company = organizationMode && organizationMode !== 'columns' ? row[orgColumn].join(' ') : undefined;
+      return <tr id={entry?.id} data-entry={entry?.term} data-company={company} data-row-company={company ? '' : undefined}>
+        {row.map((cell, column) => {
+          const Tag = column === 0 ? 'th' : 'td';
+          return <Tag scope={Tag === 'th' ? 'row' : undefined} data-company={column > 0 ? columns[column] : undefined}>
+            {cell.map(text => <p><Inline text={text} /></p>)}
+          </Tag>;
+        })}
+      </tr>;
+    })}</tbody>
+  </table>
+</div>
