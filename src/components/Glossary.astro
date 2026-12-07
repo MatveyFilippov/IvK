@@ -5,7 +5,10 @@ import Blocks from './Blocks.astro';
 import SourceTable from './SourceTable.astro';
 const letters = [...new Set(dictionary.flatMap(group => [...group.entries.values(),
   ...[...group.rowEntries.values()].flatMap(rows => [...rows.values()]),
-].map(entry => entry.term[0].toLocaleUpperCase('ru'))))].sort((a, b) => a.localeCompare(b, 'ru'));
+].flatMap(entry => {
+  const initial = entry.term.match(/\p{L}/u)?.[0];
+  return initial ? [initial.toLocaleUpperCase('ru')] : [];
+})))].sort((a, b) => a.localeCompare(b, 'ru'));
 ---
 <Blocks blocks={glossaryLead} annotate={false} />
 <div data-filter="glossary">

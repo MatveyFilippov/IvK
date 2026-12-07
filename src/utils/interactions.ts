@@ -26,7 +26,7 @@ for (const area of document.querySelectorAll<HTMLElement>('[data-filter]')) {
       const term = entry.dataset.entry || '';
       const haystack = normalize(area.dataset.filter === 'resolutions' ? term : `${term} ${entry.textContent}`);
       entry.hidden = !words.every(word => haystack.includes(word)) ||
-        (letter !== '' && !normalize(term).startsWith(normalize(letter)));
+        (letter !== '' && normalize(term.match(/\p{L}/u)?.[0] || '') !== normalize(letter));
       if (!entry.hidden && (!group || entry.closest<HTMLElement>('[data-group]')?.dataset.group === group)) count += 1;
     }
     for (const item of groups) {

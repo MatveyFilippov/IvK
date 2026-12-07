@@ -90,6 +90,9 @@ test('glossary searches terms and meanings and opens keyboard-accessible definit
   await expect(page.locator('[data-entry]:visible')).toHaveCount(5);
   await page.getByRole('button', { name: 'К', exact: true }).click();
   await expect(page.locator('[data-entry]:visible')).toHaveCount(2);
+  await page.getByLabel('Категория').selectOption('documents');
+  await page.getByRole('button', { name: 'Н', exact: true }).click();
+  await expect(page.locator('#document-abbr-14')).toBeVisible();
   await page.goto('/international-law/');
   const definition = page.locator('a[data-term][data-meaning]').first();
   const title = await definition.getAttribute('data-term');
