@@ -1,0 +1,39 @@
+{
+  "name": "ivk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.22.3"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "lint": "eslint .",
+    "build": "astro build && pagefind --site dist --glob '**/index.html'",
+    "preview": "astro preview",
+    "verify:content": "node scripts/verify.mjs content",
+    "verify:dist": "node scripts/verify.mjs dist",
+    "test:browser": "playwright test",
+    "test:deploy": "bash scripts/test-deploy.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/literata": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@lucide/astro": "1.88.0",
+    "astro": "7.4.14",
+    "pagefind": "1.4.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.19.4",
+    "cheerio": "1.2.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-astro": "3.2.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
+  }
+}

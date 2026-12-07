@@ -1,0 +1,17 @@
+---
+import { inlineParts } from '../utils/content';
+
+interface Props {
+  text: string;
+  annotate?: boolean;
+  numbers?: string[];
+}
+const { text, annotate = false, numbers = [] } = Astro.props;
+const numeric = numbers.length ? new RegExp(`(${numbers.map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'u') : undefined;
+---
+{inlineParts(text, annotate).map(part => part.href
+  ? <a href={part.href}>{part.text}</a>
+  : part.entry
+    ? <a class="define" href={`/glossary/#${part.entry.id}`} data-term={part.entry.term} data-meaning={part.entry.definition}>{part.text}</a>
+    : numeric ? part.text.split(numeric).map((text, i) => i % 2 ? <strong class="quantity">{text}</strong> : text) : part.text
+)}

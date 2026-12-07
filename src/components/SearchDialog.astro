@@ -1,0 +1,17 @@
+---
+import { Search, X } from '@lucide/astro';
+---
+<dialog id="search" class="modal search-dialog" aria-labelledby="search-title">
+  <div class="modal-head">
+    <h2 id="search-title">Поиск по материалам</h2>
+    <form method="dialog"><button class="icon-button" aria-label="Закрыть поиск"><X size={21} aria-hidden="true" /></button></form>
+  </div>
+  <label class="sr-only" for="site-query">Слова, дата или номер резолюции</label>
+  <div class="search-field">
+    <Search size={20} aria-hidden="true" />
+    <input id="site-query" type="search" placeholder="Например, резолюция 660" autocomplete="off" />
+  </div>
+  <p class="search-feedback" data-search-status role="status">Введите слово, дату или номер резолюции.</p>
+  <ol class="search-results" data-search-results></ol>
+  <button class="button secondary" type="button" data-search-more hidden>Показать ещё</button>
+</dialog>

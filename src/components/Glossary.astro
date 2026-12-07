@@ -1,0 +1,42 @@
+---
+import { Search } from '@lucide/astro';
+import { dictionary, glossaryLead, isParagraph } from '../utils/content';
+import Blocks from './Blocks.astro';
+import SourceTable from './SourceTable.astro';
+const letters = [...new Set(dictionary.flatMap(group => [...group.entries.values(),
+  ...[...group.rowEntries.values()].flatMap(rows => [...rows.values()]),
+].flatMap(entry => {
+  const initial = entry.term.match(/\p{L}/u)?.[0];
+  return initial ? [initial.toLocaleUpperCase('ru')] : [];
+})))].sort((a, b) => a.localeCompare(b, 'ru'));
+---
+<Blocks blocks={glossaryLead} annotate={false} />
+<div data-filter="glossary">
+  <div class="filter-panel glossary-panel" data-controls hidden data-pagefind-ignore>
+    <label>Термин, аббревиатура или определение<span class="search-field"><Search size={18} aria-hidden="true" /><input type="search" placeholder="Например, МККК" data-query aria-controls="glossary-list" /></span></label>
+    <label><span id="category-label">Категория</span><select aria-labelledby="category-label" data-group-select aria-controls="glossary-list">
+      <option value="">Все категории</option>
+      {dictionary.map(group => <option value={group.id}>{group.heading.text.replace(/^[IVX]+\. /, '')}</option>)}
+    </select></label>
+    <div class="alphabet" role="group" aria-label="Алфавитный указатель">
+      <button type="button" data-letter="" aria-pressed="true" aria-controls="glossary-list">Все</button>
+      {letters.map(letter => <button type="button" data-letter={letter} aria-pressed="false" aria-controls="glossary-list">{letter}</button>)}
+    </div>
+  </div>
+  <p data-filter-status class="filter-status" role="status" hidden></p>
+  <div id="glossary-list">
+    {dictionary.map(group => (
+      <section class="reading-section" id={group.id} data-group={group.id}>
+        <h2 data-source={group.heading.i}>{group.heading.text}</h2>
+        <div class="dictionary-entries">
+          {group.body.map(block => {
+            if (!isParagraph(block)) return <SourceTable block={block} label={group.heading.text} entries={group.rowEntries.get(block.i)} />;
+            const entry = group.entries.get(block.i);
+            if (!entry) return <p class="glossary-columns" data-source={block.i}>{block.text}</p>;
+            return <article class="dictionary-entry" data-entry={entry.term} data-source={block.i}><h3 id={entry.id}><span class="entry-no">{entry.prefix}</span>{entry.term}</h3><p class="entry-text"><span class="entry-separator">{entry.separator}</span>{entry.definition}</p></article>;
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+</div>

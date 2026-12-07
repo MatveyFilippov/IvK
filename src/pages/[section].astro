@@ -1,0 +1,130 @@
+---
+import { ChevronLeft, ChevronRight, ChevronDown, House } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import Blocks from '../components/Blocks.astro';
+import Timeline from '../components/Timeline.astro';
+import Resolutions from '../components/Resolutions.astro';
+import Organizations from '../components/Organizations.astro';
+import Glossary from '../components/Glossary.astro';
+import { catalog, dictionary, documents, isParagraph, paragraphAt, periods, splitSections, type Paragraph } from '../utils/content';
+import { sections } from '../utils/site';
+
+export function getStaticPaths() {
+  return sections.map((item, index) => ({ params: { section: item.slug }, props: { item, index } }));
+}
+
+const { item, index } = Astro.props;
+const slug = item.slug;
+const doc = documents[slug];
+const heading = paragraphAt(doc.blocks, 0);
+const body = doc.blocks.slice(1);
+const isNumericHeading = (block: Paragraph) => /^\d+\. /.test(block.text);
+const isLawChapter = (block: Paragraph) => /^\d+\. (?:Глава |Устав |Женевские конвенции)/u.test(block.text);
+const lawGroups = splitSections(body, isLawChapter).groups;
+const consequenceGroups = splitSections(body, isNumericHeading);
+const lawAnchor = (block: Paragraph) => {
+  if (isLawChapter(block)) return `chapter-${parseInt(block.text, 10)}`;
+  const sub = block.text.match(/^(\d+)\.(\d+)\. /);
+  if (sub) return `convention-${sub[2]}`;
+  if (/^(?:• )?Стать[яи] \d+/u.test(block.text)) return `article-${block.i}`;
+  return undefined;
+};
+const lawHeading = (block: Paragraph) => {
+  if (isLawChapter(block)) return { id: lawAnchor(block), level: 'h2' } as const;
+  if (/^\d+\.\d+\. |^(Основные положения:|Основные резолюции:|Анализ применительно к конфликту\.)$/.test(block.text)) {
+    return { id: lawAnchor(block), level: 'h3' } as const;
+  }
+  return undefined;
+};
+const sectionLinks = {
+  timeline: periods.map(({ id, heading }) => ({ id, label: heading.text })),
+  resolutions: catalog.map(({ id, heading }) => ({ id, label: heading.text })),
+  'international-law': lawGroups.map(({ heading, body }) => ({
+    id: lawAnchor(heading)!,
+    label: heading.text,
+    children: body.filter(isParagraph).flatMap(block => {
+      const id = lawAnchor(block);
+      const article = block.text.match(/^(?:• )?(Стать[яи] \d+(?:–\d+)?)/u);
+      return id ? [{ id, label: article?.[1] ?? block.text }] : [];
+    }),
+  })),
+  organizations: splitSections(body, isNumericHeading).groups.map(({ heading }, i) => ({ id: `table-${i + 1}`, label: heading.text })),
+  consequences: consequenceGroups.groups.map(({ heading }, i) => ({ id: `consequence-${i + 1}`, label: heading.text })),
+  glossary: dictionary.map(({ id, heading }) => ({ id, label: heading.text })),
+  sources: [],
+} satisfies Record<typeof slug, { id: string; label: string; children?: { id: string; label: string }[] }[]>;
+const toc: { id: string; label: string; children?: { id: string; label: string }[] }[] = sectionLinks[slug];
+const wide = slug === 'organizations' || slug === 'glossary';
+const previous = sections[index - 1];
+const next = sections[index + 1];
+const bibliographyId = (block: Paragraph) => isNumericHeading(block) ? `source-${parseInt(block.text, 10)}` : undefined;
+const numericHighlights = {
+  13: ['более 700 000'],
+  14: ['около 450 000', 'приблизительно 1,4 млн'],
+  17: ['400 000 человек', '175 млн долларов США', '38 млн долларов'],
+  18: ['около 487 млн долларов США'],
+  31: ['более 700'],
+  32: ['ориентировочно 4–6 млн баррелей нефти в сутки'],
+  52: ['114 км²'],
+  56: ['49 000–63 000'],
+  57: ['около 3 500'],
+  58: ['около 3 000'],
+};
+const ecologyHeadings = new Set([28, 36, 44]);
+---
+<Base title={item.title} section={slug} description={heading.text}>
+  <main id="main">
+    <article data-document={slug} data-pagefind-body>
+      <header class="article-banner">
+        <div class="frame">
+          <nav class="crumbs" aria-label="Хлебные крошки" data-pagefind-ignore>
+            <a href="/"><House size={15} aria-hidden="true" /><span>Главная</span></a><ChevronRight size={14} aria-hidden="true" />
+            <a href="/#materials">Материалы</a><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{item.short}</span>
+          </nav>
+          <div class="chapter-mark" data-pagefind-ignore><item.icon size={22} stroke-width={1.6} aria-hidden="true" /><span>{item.short}</span></div>
+          <h1 data-source={heading.i} data-pagefind-meta={`title:${item.title}`}>{heading.text}</h1>
+          {slug === 'resolutions' && <p class="article-note" data-pagefind-ignore>Учебный анализ резолюций Совета Безопасности ООН</p>}
+        </div>
+      </header>
+      <div class:list={['frame', 'article-grid', wide && 'article-wide', !toc.length && 'no-toc']}>
+        {toc.length > 0 && <aside class="article-sidebar" data-pagefind-ignore>
+          <details class="toc" open>
+            <summary>На этой странице <ChevronDown size={16} aria-hidden="true" /></summary>
+            <nav aria-label="Оглавление">
+              <ul>
+                {toc.map(link => <li>
+                  <a href={`#${link.id}`}>{link.label}</a>
+                  {link.children?.length ? <details class="toc-sub">
+                    <summary>Подразделы и статьи</summary>
+                    <ul>{link.children.map(article => <li><a href={`#${article.id}`}>{article.label}</a></li>)}</ul>
+                  </details> : null}
+                </li>)}
+              </ul>
+            </nav>
+          </details>
+        </aside>}
+        <div class:list={['article-body', `section-${slug}`]}>
+          {slug === 'timeline' && <Timeline />}
+          {slug === 'resolutions' && <Resolutions />}
+          {slug === 'international-law' && <Blocks blocks={body} heading={lawHeading} rowId={lawAnchor} />}
+          {slug === 'organizations' && <Organizations blocks={body} />}
+          {slug === 'glossary' && <Glossary />}
+          {slug === 'sources' && <Blocks blocks={body} rowId={bibliographyId} annotate={false} />}
+          {slug === 'consequences' && <>
+            <Blocks blocks={consequenceGroups.lead} />
+            {consequenceGroups.groups.map((group, i) => <section id={`consequence-${i + 1}`} class="reading-section">
+              <h2 data-source={group.heading.i}>{group.heading.text}</h2>
+              {i === 3 && <figure class="section-figure" data-pagefind-ignore><img src="/images/shore.webp" alt="Художественное изображение загрязнения вдоль песчаного берега" width="1000" height="667" loading="lazy" decoding="async" /><figcaption>Художественная иллюстрация</figcaption></figure>}
+              <Blocks blocks={group.body} numericHighlights={numericHighlights} heading={block => ecologyHeadings.has(block.i) ? { level: 'h3', id: `environment-${block.i}` } : undefined} />
+            </section>)}
+          </>}
+          <details class="provenance" data-pagefind-ignore><summary>Исходный документ</summary><p>{doc.file}</p></details>
+        </div>
+      </div>
+    </article>
+    <nav class="frame page-turn" aria-label="Соседние разделы">
+      {previous ? <a href={`/${previous.slug}/`}><ChevronLeft size={20} aria-hidden="true" /><span><small>Предыдущий раздел</small>{previous.short}</span></a> : <a href="/#materials"><ChevronLeft size={20} aria-hidden="true" /><span><small>Оглавление</small>Все материалы</span></a>}
+      {next && <a href={`/${next.slug}/`}><span><small>Следующий раздел</small>{next.short}</span><ChevronRight size={20} aria-hidden="true" /></a>}
+    </nav>
+  </main>
+</Base>

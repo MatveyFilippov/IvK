@@ -1,0 +1,37 @@
+---
+import { isParagraph, splitSections, type Block } from '../utils/content';
+import Blocks from './Blocks.astro';
+import SourceTable from './SourceTable.astro';
+interface Props { blocks: Block[] }
+const { blocks } = Astro.props;
+const groups = splitSections(blocks, block => /^\d+\. /.test(block.text)).groups;
+const companies = ['СБ ООН', 'ЛАГ', 'МККК', 'ССАГПЗ', 'НАТО'];
+const short = ['Характеристики', 'События и документы', 'Направления участия', 'Функции и результаты'];
+const modes = ['columns', 'event-rows', 'columns', 'rows'] as const;
+---
+<div data-filter="organizations">
+  <div class="filter-panel compare-panel" data-controls hidden data-pagefind-ignore>
+    <label><span id="table-label">Таблица</span>
+      <select aria-labelledby="table-label" data-group-select aria-controls="comparison-tables">
+        <option value="">Все таблицы</option>
+        {groups.map((_, index) => <option value={`table-${index + 1}`}>{short[index]}</option>)}
+      </select>
+    </label>
+    <fieldset class="company-picker">
+      <legend>Организации для сравнения</legend>
+      {companies.map(company => <label class="choice"><input type="checkbox" value={company} data-company-toggle checked />{company}</label>)}
+    </fieldset>
+    <p class="filter-status" role="status" data-comparison-status></p>
+  </div>
+  <p class="table-hint" data-pagefind-ignore>Широкие таблицы можно прокручивать по горизонтали.</p>
+  <div id="comparison-tables">
+    {groups.map((group, index) => (
+      <section id={`table-${index + 1}`} class="reading-section" data-group={`table-${index + 1}`}>
+        <h2 data-source={group.heading.i}>{group.heading.text}</h2>
+        {group.body.map(block => isParagraph(block)
+          ? <Blocks blocks={[block]} />
+          : <SourceTable block={block} label={group.heading.text} organizationMode={modes[index]} />)}
+      </section>
+    ))}
+  </div>
+</div>

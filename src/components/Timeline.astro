@@ -1,0 +1,45 @@
+---
+import { ChevronDown, Link } from '@lucide/astro';
+import { chronology, periods, mentionedResolutions } from '../utils/content';
+import Blocks from './Blocks.astro';
+---
+<div data-filter="timeline">
+  <div class="filter-panel" data-controls hidden data-pagefind-ignore>
+    <label><span id="period-label">Период</span>
+      <select aria-labelledby="period-label" data-group-select aria-controls="timeline-periods">
+        <option value="">Все периоды</option>
+        {periods.map((period, index) => <option value={period.id}>{['Август 1990', 'Сентябрь — декабрь 1990', 'Январь 1991', 'Февраль 1991', 'Обобщающая таблица'][index]}</option>)}
+      </select>
+    </label>
+    <button class="button secondary" type="button" data-expand aria-controls="timeline-periods">Раскрыть события</button>
+  </div>
+  <Blocks blocks={chronology.lead} heading={block => block.i === 5 ? { level: 'h2' } : undefined} />
+  <div id="timeline-periods">
+    {periods.map(period => (
+      <section id={period.id} class="reading-section" data-group={period.id}>
+        <h2 data-source={period.heading.i}>{period.heading.text}</h2>
+        <Blocks blocks={period.events.lead} tableLabel="Основные этапы конфликта" />
+        <div class:list={[period.events.groups.length > 0 && 'timeline']}>
+          {period.events.groups.map(event => {
+            const dash = event.heading.text.indexOf(' — ');
+            const date = event.heading.text.slice(0, dash);
+            const name = event.heading.text.slice(dash + 3);
+            const related = mentionedResolutions([event.heading, ...event.body].map(block => 'text' in block ? block.text : '').join(' '));
+            return <details class="event">
+              <summary>
+                <h3 id={`event-${event.heading.i}`} data-source={event.heading.i}><span class="event-date">{date}</span>{' — '}{name}</h3>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <div class="event-body">
+                <Blocks blocks={event.body} />
+                {related.length > 0 && <ul class="related" data-pagefind-ignore aria-label="Связанные резолюции">
+                  {related.map(item => <li><a href={`/resolutions/#${item.id}`}><Link size={15} aria-hidden="true" /> Резолюция {item.number}</a></li>)}
+                </ul>}
+              </div>
+            </details>;
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+</div>

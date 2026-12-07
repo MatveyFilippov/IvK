@@ -1,0 +1,33 @@
+---
+import { ExternalLink, Link } from '@lucide/astro';
+import { catalog, isParagraph, mentionedResolutions, periods, resolutionLinks, resolutionsData } from '../utils/content';
+import Blocks from './Blocks.astro';
+const subheading = /^(Исторический контекст|Основное содержание(?: документа)?|Международно-правовое значение)$/u;
+---
+<div data-filter="resolutions">
+  <div class="filter-panel" data-controls hidden data-pagefind-ignore>
+    <label>Номер резолюции<input type="search" data-query placeholder="Например, 660" inputmode="numeric" aria-controls="resolution-list" /></label>
+    <label><span id="year-label">Год принятия</span><select aria-labelledby="year-label" data-group-select aria-controls="resolution-list">
+      <option value="">Все годы</option>
+      {[...new Set(catalog.map(item => item.year))].map(year => <option value={year}>{year}</option>)}
+    </select></label>
+  </div>
+  <p data-filter-status class="filter-status" role="status" hidden></p>
+  <Blocks blocks={resolutionsData.lead} heading={() => ({ level: 'h2' })} />
+  <div id="resolution-list">
+    {catalog.map(item => {
+      const url = resolutionLinks.get(item.number);
+      const events = periods.flatMap(period => period.events.groups.filter(event =>
+        mentionedResolutions([event.heading, ...event.body].filter(isParagraph).map(block => block.text).join(' ')).some(resolution => resolution.number === item.number)
+      ));
+      return <section class="reading-section" data-group={item.year} data-entry={item.number}>
+        <h3 id={item.id} class="resolution-title" data-source={item.heading.i}>{item.heading.text}</h3>
+        <Blocks blocks={item.body} heading={block => subheading.test(block.text) ? { level: 'h4' } : undefined} />
+        {(url || events.length > 0) && <ul class="related" data-pagefind-ignore aria-label="Связанные материалы">
+          {url && <li><a href={url}><ExternalLink size={15} aria-hidden="true" /> Официальный источник</a></li>}
+          {events.map(event => <li><a href={`/timeline/#event-${event.heading.i}`}><Link size={15} aria-hidden="true" /> {event.heading.text.split(' — ', 1)[0]}</a></li>)}
+        </ul>}
+      </section>;
+    })}
+  </div>
+</div>
