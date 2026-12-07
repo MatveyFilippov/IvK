@@ -40,6 +40,12 @@ function setup(dialog: HTMLDialogElement) {
     }
   });
   for (const modal of document.querySelectorAll('dialog')) {
+    modal.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        modal.close();
+      }
+    });
     modal.addEventListener('click', event => {
       if (event.target !== modal) return;
       const rect = modal.getBoundingClientRect();

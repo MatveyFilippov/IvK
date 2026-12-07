@@ -7,7 +7,7 @@ const subheading = /^(Исторический контекст|Основное
 <div data-filter="resolutions">
   <div class="filter-panel" data-controls hidden data-pagefind-ignore>
     <label>Номер резолюции<input type="search" data-query placeholder="Например, 660" inputmode="numeric" aria-controls="resolution-list" /></label>
-    <label>Год принятия<select data-group-select aria-controls="resolution-list">
+    <label><span id="year-label">Год принятия</span><select aria-labelledby="year-label" data-group-select aria-controls="resolution-list">
       <option value="">Все годы</option>
       {[...new Set(catalog.map(item => item.year))].map(year => <option value={year}>{year}</option>)}
     </select></label>

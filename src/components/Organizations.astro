@@ -11,8 +11,8 @@ const modes = ['columns', 'event-rows', 'columns', 'rows'] as const;
 ---
 <div data-filter="organizations">
   <div class="filter-panel compare-panel" data-controls hidden data-pagefind-ignore>
-    <label>Таблица
-      <select data-group-select aria-controls="comparison-tables">
+    <label><span id="table-label">Таблица</span>
+      <select aria-labelledby="table-label" data-group-select aria-controls="comparison-tables">
         <option value="">Все таблицы</option>
         {groups.map((_, index) => <option value={`table-${index + 1}`}>{short[index]}</option>)}
       </select>

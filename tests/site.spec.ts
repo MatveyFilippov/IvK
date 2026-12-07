@@ -31,7 +31,7 @@ test('all pages fit each required viewport and render without console errors', a
 test('responsive navigation, period selection and linked resolution filters', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.getByLabel('Разделы сайта', { exact: true }).press('Enter');
+  await page.getByLabel('Меню', { exact: true }).press('Enter');
   await page.getByRole('navigation', { name: 'Разделы сайта' }).getByRole('link', { name: 'Хронология' }).click();
   await expect(page).toHaveURL(/\/timeline\/$/);
   const period = page.getByLabel('Период', { exact: true });

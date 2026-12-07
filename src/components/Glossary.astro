@@ -11,7 +11,7 @@ const letters = [...new Set(dictionary.flatMap(group => [...group.entries.values
 <div data-filter="glossary">
   <div class="filter-panel glossary-panel" data-controls hidden data-pagefind-ignore>
     <label>Термин, аббревиатура или определение<span class="search-field"><Search size={18} aria-hidden="true" /><input type="search" placeholder="Например, МККК" data-query aria-controls="glossary-list" /></span></label>
-    <label>Категория<select data-group-select aria-controls="glossary-list">
+    <label><span id="category-label">Категория</span><select aria-labelledby="category-label" data-group-select aria-controls="glossary-list">
       <option value="">Все категории</option>
       {dictionary.map(group => <option value={group.id}>{group.heading.text.replace(/^[IVX]+\. /, '')}</option>)}
     </select></label>

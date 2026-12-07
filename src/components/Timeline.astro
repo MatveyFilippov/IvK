@@ -5,8 +5,8 @@ import Blocks from './Blocks.astro';
 ---
 <div data-filter="timeline">
   <div class="filter-panel" data-controls hidden data-pagefind-ignore>
-    <label>Период
-      <select data-group-select aria-controls="timeline-periods">
+    <label><span id="period-label">Период</span>
+      <select aria-labelledby="period-label" data-group-select aria-controls="timeline-periods">
         <option value="">Все периоды</option>
         {periods.map((period, index) => <option value={period.id}>{['Август 1990', 'Сентябрь — декабрь 1990', 'Январь 1991', 'Февраль 1991', 'Обобщающая таблица'][index]}</option>)}
       </select>

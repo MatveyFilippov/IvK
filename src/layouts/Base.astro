@@ -44,7 +44,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefin
         </nav>
         <button class="search-trigger" type="button" data-search-open hidden><Search size={17} aria-hidden="true" /><span>Поиск</span><kbd aria-hidden="true">/</kbd></button>
         <details class="mobile-menu">
-          <summary aria-label="Разделы сайта"><Menu class="menu-open" size={23} aria-hidden="true" /><X class="menu-close" size={23} aria-hidden="true" /></summary>
+          <summary aria-label="Меню"><Menu class="menu-open" size={23} aria-hidden="true" /><X class="menu-close" size={23} aria-hidden="true" /></summary>
           <nav aria-label="Разделы сайта">
             <a href="/#materials">Все материалы</a>
             {sections.map(item => <a href={`/${item.slug}/`} aria-current={section === item.slug ? 'page' : undefined}>{item.short}</a>)}
