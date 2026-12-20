@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { load } from 'cheerio';
 
 const manifest = {
-  consequences: [60, '759e3a90a574dae38fd2d1be39901053cea26164afd3210544406a0f5ea1527c'],
+  consequences: [52, '37f34348e100c8b2724c9e01279f5e8f826c093ce82e5b7eae44fea2df0ec580'],
   glossary: [80, 'e2dabd330908c3c13adad3c1e2649d9378073aca8c66be0cc6de9e706efa494e'],
   'international-law': [77, 'a5e1c61365cbf0b3797f1223cceef9d348668d12281e2af660faf7ba76f7f7df'],
   organizations: [9, 'cadcd0446565948bbc87002102fbf65b57652327f4f9c967af0e0aef972aa494'],
@@ -36,7 +36,7 @@ const documents = new Map(Object.entries(manifest).map(([name, [count, digest]])
   assert.deepEqual(sizes, originalTables[name] || [], `Table geometry: ${name}`);
   return [name, data];
 }));
-console.log('7 source snapshots, 536 blocks and 7 tables match the reviewed manifest.');
+console.log('7 source snapshots, 528 blocks and 7 tables match the reviewed manifest.');
 
 if (process.argv[2] === 'dist') {
   const origin = 'https://ivk.invalid';
@@ -47,7 +47,7 @@ if (process.argv[2] === 'dist') {
     assert.ok(!lstatSync(join('dist', file)).isSymbolicLink(), `Unexpected symlink: ${file}`);
     if (file.endsWith('.html')) pages.set('/' + file, load(readFileSync(join('dist', file), 'utf8')));
   }
-  assert.equal(pages.size, 9);
+  assert.equal(pages.size, 10);
   for (const path of ['pagefind.js', 'pagefind-entry.json']) assert.ok(existsSync(`dist/pagefind/${path}`), path);
   for (const [file, $] of pages) {
     const ids = $('[id]').toArray().map(element => $(element).attr('id'));
@@ -93,6 +93,22 @@ if (process.argv[2] === 'dist') {
     assert.equal(normalize(untracked.text()), '', `Unaccounted text: ${name}`);
   }
 
+  const gallery = pages.get('/gallery/index.html');
+  const { items } = JSON.parse(readFileSync('src/content/gallery.json'));
+  assert.equal(items.length, 28);
+  assert.equal(gallery('[data-entry]').length, items.length);
+  for (const [index, item] of items.entries()) {
+    const card = gallery(`#photo-${index + 1}`);
+    assert.equal(card.attr('data-group'), item.kind);
+    assert.equal(normalize(card.text()), item.caption);
+    assert.match(card.find('img').attr('src'), /\.webp$/);
+    assert.ok(readFileSync(`dist${card.find('a').attr('href')}`).equals(readFileSync(`src/assets/gallery/${item.file}`)), item.file);
+  }
+  const consequences = pages.get('/consequences/index.html');
+  const headings = consequences('.reading-section > h2').toArray().map(el => consequences(el).text());
+  assert.equal(headings[0], '1. Количественные оценки человеческих потерь');
+  assert.deepEqual(headings.map(text => text.split('.')[0]), ['1', '2', '3', '4']);
+
   const glossary = pages.get('/glossary/index.html');
   assert.equal(glossary('[data-entry]').length, 97, 'Glossary entries');
   assert.equal(glossary('[data-group]').length, 5, 'Glossary categories');
@@ -101,5 +117,5 @@ if (process.argv[2] === 'dist') {
   assert.equal(pages.get('/resolutions/index.html')('.resolution-title').length, 10, 'Resolution headings');
   assert.equal(normalize(pages.get('/index.html')('h1').text()),
     'Агрессия Ирака против Кувейта (1990-1991 гг.) и ее международные последствия');
-  console.log('9 pages, source order, each paragraph and cell, 97 glossary entries, 25 references, internal links and Pagefind are intact.');
+  console.log('10 pages, 28 gallery images, source order, each paragraph and cell, 97 glossary entries, 25 references, internal links and Pagefind are intact.');
 }

@@ -1,7 +1,7 @@
 ---
 import { ArrowDown, ArrowUpRight, ChevronRight } from '@lucide/astro';
 import Base from '../layouts/Base.astro';
-import { sections } from '../utils/site';
+import { navigation } from '../utils/site';
 ---
 <Base>
   <main id="main">
@@ -24,10 +24,10 @@ import { sections } from '../utils/site';
         <div class="catalog-heading">
           <p class="eyebrow"><span></span> Оглавление</p>
           <h2 id="materials-title">Материалы</h2>
-          <p class="subtle">Семь разделов для изучения темы</p>
+          <p class="subtle">Семь учебных разделов и фототека</p>
         </div>
         <ul class="catalog-list">
-          {sections.map(item => (
+          {navigation.map(item => (
             <li><a href={`/${item.slug}/`}>
               <span class="catalog-icon"><item.icon size={22} stroke-width={1.6} aria-hidden="true" /></span>
               <span>{item.title}</span><ArrowUpRight size={19} aria-hidden="true" />
