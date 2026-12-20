@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const sections = ['/timeline/', '/resolutions/', '/international-law/', '/organizations/', '/consequences/', '/glossary/', '/sources/'];
+const sections = ['/timeline/', '/resolutions/', '/international-law/', '/organizations/', '/consequences/', '/glossary/', '/sources/', '/gallery/'];
 
 test('all pages fit each required viewport and render without console errors', async ({ page }) => {
   test.setTimeout(120_000);
@@ -67,7 +67,7 @@ test('search finds Cyrillic, a date and a resolution number in the static index'
     await expect(dialog.getByRole('status')).toContainText('Найдено разделов');
     await expect(dialog.locator('mark').first()).toBeVisible();
   }
-  const link = dialog.getByRole('link').first();
+  const link = dialog.locator('a[href*="/timeline/"]').first();
   const href = await link.getAttribute('href');
   expect(href).toContain('/timeline/');
   await link.click();
@@ -130,6 +130,9 @@ test('core learning material and links remain usable with JavaScript disabled', 
     await expect(page.locator('#period-1 .event').first().locator('.event-body')).toBeVisible();
     await page.goto('/organizations/');
     await expect(page.getByRole('table')).toHaveCount(4);
+    await page.goto('/gallery/');
+    await expect(page.locator('[data-entry]:visible')).toHaveCount(28);
+    await expect(page.locator('#photo-1 a')).toHaveAttribute('href', /\.jpg$/);
     await page.goto('/glossary/#document-abbr-14');
     await expect(page.locator('#document-abbr-14')).toContainText('Нефть в обмен на продовольствие');
   } finally {
@@ -147,4 +150,38 @@ test('WCAG A and AA automation for each page and the search dialog', async ({ pa
   await page.getByRole('button', { name: 'Поиск', exact: true }).click();
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.map(({ id, nodes }) => [id, nodes.map(node => node.target)])).toEqual([]);
+});
+
+test('gallery filters, opens originals and navigates only within the selection', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto('/');
+  await page.locator('#materials').getByRole('link', { name: 'Фототека' }).click();
+  const type = page.getByLabel('Тип материала');
+  const cards = page.locator('[data-entry]:visible');
+  await type.selectOption('photo');
+  await expect(cards).toHaveCount(24);
+  await type.selectOption('map');
+  await expect(cards).toHaveCount(4);
+  const first = page.locator('#photo-1 a');
+  await first.press('Enter');
+  const viewer = page.getByRole('dialog', { name: 'Просмотр изображения' });
+  await expect(viewer).toBeVisible();
+  await expect(viewer.getByRole('link')).toHaveAttribute('href', await first.evaluate(link => (link as HTMLAnchorElement).href));
+  await expect.poll(() => viewer.locator('img').evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => viewer.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  await page.keyboard.press('ArrowLeft');
+  await expect(viewer).toContainText('Хафджи');
+  await page.keyboard.press('ArrowRight');
+  await viewer.getByRole('button', { name: 'Следующее изображение' }).click();
+  await expect(viewer).toContainText('конец сентября');
+  await page.keyboard.press('Escape');
+  await expect(first).toBeFocused();
+  await page.getByLabel('Поиск по подписям').fill('Хафджи');
+  await expect(cards).toHaveCount(1);
+  await page.getByRole('button', { name: 'Поиск', exact: true }).click();
+  const search = page.getByRole('dialog', { name: 'Поиск по материалам' });
+  await search.getByRole('searchbox').fill('Шеридан');
+  await search.locator('a[href$="/gallery/#photo-16"]').click();
+  await expect(page.locator('#photo-16')).toBeInViewport();
+  await expect(cards).toHaveCount(28);
 });
