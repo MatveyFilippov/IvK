@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { load } from 'cheerio';
 
 const manifest = {
-  consequences: [60, '759e3a90a574dae38fd2d1be39901053cea26164afd3210544406a0f5ea1527c'],
+  consequences: [52, '37f34348e100c8b2724c9e01279f5e8f826c093ce82e5b7eae44fea2df0ec580'],
   glossary: [80, 'e2dabd330908c3c13adad3c1e2649d9378073aca8c66be0cc6de9e706efa494e'],
   'international-law': [77, 'a5e1c61365cbf0b3797f1223cceef9d348668d12281e2af660faf7ba76f7f7df'],
   organizations: [9, 'cadcd0446565948bbc87002102fbf65b57652327f4f9c967af0e0aef972aa494'],
@@ -36,7 +36,7 @@ const documents = new Map(Object.entries(manifest).map(([name, [count, digest]])
   assert.deepEqual(sizes, originalTables[name] || [], `Table geometry: ${name}`);
   return [name, data];
 }));
-console.log('7 source snapshots, 536 blocks and 7 tables match the reviewed manifest.');
+console.log('7 source snapshots, 528 blocks and 7 tables match the reviewed manifest.');
 
 if (process.argv[2] === 'dist') {
   const origin = 'https://ivk.invalid';

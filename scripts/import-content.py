@@ -72,6 +72,16 @@ def blocks(source):
             }
 
 
+def revise_consequences(items):
+    """Apply the editorial change while preserving the original paragraph IDs."""
+    if (items[3] != {"i": 3, "text": "1. Человеческие потери"} or
+            items[11]["i"] != 11 or
+            items[53] != {"i": 53, "text": "5. Количественные оценки человеческих потерь"}):
+        raise ValueError("Check section boundaries in the revised consequences document")
+    first = {**items[53], "text": "1." + items[53]["text"][2:]}
+    return items[:3] + [first] + items[54:] + items[11:53]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
@@ -104,6 +114,8 @@ def main():
         )
         for slug, metadata in originals.items():
             metadata["blocks"] = list(blocks(root / f"{slug}.docx"))
+            if slug == "consequences":
+                metadata["blocks"] = revise_consequences(metadata["blocks"])
             content = json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
             target = destination / f"{slug}.json"
             if args.check:
