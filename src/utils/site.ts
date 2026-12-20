@@ -1,4 +1,4 @@
-import { BookOpen, Building, CalendarDays, FileText, LibraryBig, Scale, WavesHorizontal } from '@lucide/astro';
+import { BookOpen, Building, CalendarDays, FileText, Images, LibraryBig, Scale, WavesHorizontal } from '@lucide/astro';
 
 export const title = 'Агрессия Ирака против Кувейта (1990-1991 гг.) и ее международные последствия';
 
@@ -11,3 +11,6 @@ export const sections = [
   { slug: 'glossary', title: 'Словарь терминов и аббревиатур', short: 'Словарь', icon: BookOpen },
   { slug: 'sources', title: 'Источники и литература', short: 'Источники', icon: LibraryBig },
 ] as const;
+
+export const gallery = { slug: 'gallery', title: 'Фототека', short: 'Фототека', icon: Images } as const;
+export const navigation = [...sections, gallery];
